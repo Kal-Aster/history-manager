@@ -6,6 +6,9 @@ All notable changes to this project will be documented in this file.
 [ ] add "loaded" tag to routes  
 [ ] overwrite route if going to new one when the current is not loaded yet  
 
+## [3.5.2] - 25/07/2026
+- fix: two navigation locks released close together (e.g. a stacked overlay's lock and the one beneath it, unlocking within the same tick) no longer leak a self-induced `history.go(-1)` to the router as a real navigation — one-shot popstate catchers are now queued in call order instead of overwriting a single slot
+
 ## [3.5.1] - 19/07/2026
 - fix: clearing the options no longer leaves a dangling divider in the url — reloading a locked page drops the stale `locked` marker *and* the whole `#R!:` portion, instead of leaving a bare prefix behind
 - fix: `lock.unlock()` awaits its setup before reading the lock registry, so a release that lands while the router is still settling a navigation started from a locked page no longer sees an emptied stack
