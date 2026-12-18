@@ -6,21 +6,17 @@
     "path-to-regexp": "^8.4.2"
   },
   "devDependencies": {
-    "@rollup/plugin-commonjs": "^28.0.9",
-    "@rollup/plugin-node-resolve": "^16.0.3",
-    "@rollup/plugin-typescript": "^12.3.0",
-    "chai": "^5.3.3",
-    "cross-env": "^7.0.3",
-    "express": "^4.22.2",
-    "mocha": "^11.7.6",
-    "playwright": "^1.61.1",
-    "rollup": "^4.62.2",
-    "tslib": "^2.8.1",
+    "@rollup/plugin-commonjs": "^29.1.2",
+    "@rollup/plugin-node-resolve": "^16.1.0",
+    "@rollup/plugin-typescript": "^12.4.0",
+    "chai": "^6.3.0",
+    "cross-env": "^10.1.0",
+    "express": "^5.3.0",
+    "mocha": "^12.0.3",
+    "playwright": "^1.66.1",
+    "rollup": "^5.0.4",
+    "tslib": "^2.9.1",
     "typescript": "^5.9.3"
-  },
-  "overrides": {
-    "serialize-javascript": "^7.0.7",
-    "diff": "^8.0.3"
   },
   "scripts": {
     "test:chromium": "npx cross-env BROWSER=chromium npx mocha ./test/test.spec.mjs",

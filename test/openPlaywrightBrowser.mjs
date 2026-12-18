@@ -26,8 +26,9 @@ export default async function openPlaywrightBrowser({
     for (let i = 0; i < MAX_ATTEMPTS; i++) {
         const tempPort = BASE_PORT + i;
         const err = await new Promise(resolve => {
-            server = app.listen(tempPort, () => {
-                resolve(null);
+            // Express 5 also calls the listen callback with the error.
+            server = app.listen(tempPort, listenError => {
+                resolve(listenError ?? null);
             }).on("error", err => {
                 resolve(err);
             });

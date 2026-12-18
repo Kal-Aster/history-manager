@@ -36,7 +36,8 @@ export default function createExpressApp(useIndexHTML) {
             `</html>`
         )
     )
-    app.get("/*", (req, res) => {
+    // Express 5 syntax: "{...}" makes the wildcard optional, so "/" matches too.
+    app.get("/{*splat}", (req, res) => {
         res.send(indexHTML.replaceAll("$REPLACE_WITH_REQUESTED_PATH$", req.path));
     });
 
