@@ -11,10 +11,14 @@ import unlock from "./unlock";
 // bookkeeping keys off the id, so a collision drifts navigation on release.
 let nextLockId = 1;
 
-export default function createLockManagerWrapper(
-    setupDonePromise: Promise<void>
-) {
+export default function createLockManagerWrapper() {
     const lockingWork = HistoryManager.acquire();
+
+    let setupDone = false;
+    let resolveSetupDone: () => void;
+    const setupDonePromise = new Promise<void>(resolve => {
+        resolveSetupDone = resolve;
+    });
 
     const id = nextLockId++;
     const delegate = new EventTarget();
@@ -28,7 +32,9 @@ export default function createLockManagerWrapper(
             delegate.removeEventListener("navigation", listener);
         },
         async unlock() {
-            await setupDonePromise;
+            if (!setupDone) {
+                await setupDonePromise;
+            }
 
             // Read the registry only once the await is behind us: a release that
             // lands while this one is still settling — the router's own bookkeeping
@@ -63,15 +69,23 @@ export default function createLockManagerWrapper(
             delegate.dispatchEvent(e);
             return e.defaultPrevented;
         },
+        markSetupDone(): void {
+            setupDone = true;
+            resolveSetupDone();
+        },
         async release() {
-            await setupDonePromise;
+            if (!setupDone) {
+                await setupDonePromise;
+            }
 
             lockingWork.finish();
         },
         async beginRelease() {
-            await setupDonePromise;
-
             lockingWork.beginFinish();
+
+            if (!setupDone) {
+                await setupDonePromise;
+            }
         }
     };
     lockingWork.askFinish = () => {

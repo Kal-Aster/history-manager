@@ -6,6 +6,9 @@ All notable changes to this project will be documented in this file.
 [ ] add "loaded" tag to routes  
 [ ] overwrite route if going to new one when the current is not loaded yet  
 
+## [3.5.3] - 25/12/2026
+- fix: a lock taken in the same tick another one is released (one dialog closing as the next opens) now waits for that release's `history.go(-1)` to land before pushing its own entry, instead of having it popped and leaving the history stack out of step; a lock being released no longer counts as locking work, so `HistoryManager.onNonLockingWorkFinishedPromise` waits for it too
+
 ## [3.5.2] - 25/07/2026
 - fix: two navigation locks released close together (e.g. a stacked overlay's lock and the one beneath it, unlocking within the same tick) no longer leak a self-induced `history.go(-1)` to the router as a real navigation — one-shot popstate catchers are now queued in call order instead of overwriting a single slot
 

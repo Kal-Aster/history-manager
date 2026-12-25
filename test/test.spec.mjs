@@ -449,6 +449,50 @@ describe("Router", function () {
         expect(fired[1]).to.be.equal(ids[0]);
     })
 
+    it("waits for a lock released in the same tick before taking a new one", async () => {
+        await page.goto(`http://localhost:${port}`);
+        await startRouter(page, null, "/");
+
+        const baseline = await page.evaluate(async () => {
+            const Router = window.historyManager.Router;
+            await Router.go("user/1");
+            await Router.go("user/2");
+            return location.href;
+        });
+
+        const second = await page.evaluate(async () => {
+            const Router = window.historyManager.Router;
+            const approve = event => event.preventDefault();
+
+            const first = await Router.lock();
+            first.listen(approve);
+
+            first.unlock();
+            const second = await Router.lock();
+            second.listen(approve);
+            window.__second = second;
+            return second.id;
+        });
+
+        await page.waitForTimeout(300);
+        expect(await page.evaluate(() => ({
+            hash: location.hash,
+            locked: window.historyManager.NavigationLock.locked()
+        }))).to.deep.equal({
+            hash: "#R!:locked=" + second,
+            locked: true
+        });
+
+        await page.evaluate(() => window.__second.unlock());
+        await page.waitForFunction(
+            (base) =>
+                !window.historyManager.NavigationLock.locked() &&
+                location.href === base,
+            baseline,
+            { timeout: 5000 }
+        );
+    })
+
     it("prepares optional catch-all groups without forcing a double slash", async () => {
         await page.goto(`http://localhost:${port}/`);
 

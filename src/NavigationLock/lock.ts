@@ -8,11 +8,7 @@ export default async function lock() {
     // their persistent work would otherwise block stacking a second lock.
     await HistoryManager.onNonLockingWorkFinishedPromise();
 
-    let markSetupDone: () => void;
-    const setupDonePromise = new Promise<void>(resolve => {
-        markSetupDone = resolve;
-    });
-    const lock = createLockManagerWrapper(setupDonePromise);
+    const lock = createLockManagerWrapper();
 
     await OptionsManager.goWith(
         OptionsManager.clearHref(),
@@ -22,6 +18,6 @@ export default async function lock() {
         }
     )
 
-    markSetupDone!();
+    lock.markSetupDone();
     return lock.lockManager;
 }
