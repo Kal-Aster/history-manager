@@ -1,4 +1,5 @@
 import getInternalState from "./getInternalState";
+import isNonLockingWork from "./isNonLockingWork";
 
 /**
  * Like onWorkFinished, but only waits for navigation to settle: held locks
@@ -10,7 +11,7 @@ export default function onNonLockingWorkFinished<T>(
     callback: (this: T) => void, context: T
 ): void {
     const internalState = getInternalState();
-    if (!internalState.works.some(w => !w.locking)) {
+    if (!internalState.works.some(isNonLockingWork)) {
         callback.call(context || null as any);
         return;
     }
