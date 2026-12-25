@@ -11,10 +11,17 @@ import unlock from "./unlock";
 // bookkeeping keys off the id, so a collision drifts navigation on release.
 let nextLockId = 1;
 
-export default function createLockManagerWrapper(
-    setupDonePromise: Promise<void>
-) {
+export default function createLockManagerWrapper() {
     const lockingWork = HistoryManager.acquire();
+
+    // Once the setup is done the release path runs without awaiting it: a
+    // release must be marked as in progress in the same tick it is asked for,
+    // so a lock() started right after it waits for its go(-1) to land.
+    let setupDone = false;
+    let resolveSetupDone: () => void;
+    const setupDonePromise = new Promise<void>(resolve => {
+        resolveSetupDone = resolve;
+    });
 
     const id = nextLockId++;
     const delegate = new EventTarget();
@@ -28,7 +35,9 @@ export default function createLockManagerWrapper(
             delegate.removeEventListener("navigation", listener);
         },
         async unlock() {
-            await setupDonePromise;
+            if (!setupDone) {
+                await setupDonePromise;
+            }
 
             // Read the registry only once the await is behind us: a release that
             // lands while this one is still settling — the router's own bookkeeping
@@ -63,15 +72,25 @@ export default function createLockManagerWrapper(
             delegate.dispatchEvent(e);
             return e.defaultPrevented;
         },
+        markSetupDone(): void {
+            setupDone = true;
+            resolveSetupDone();
+        },
         async release() {
-            await setupDonePromise;
+            if (!setupDone) {
+                await setupDonePromise;
+            }
 
             lockingWork.finish();
         },
         async beginRelease() {
-            await setupDonePromise;
-
+            // Marked before awaiting the setup: a lock() waiting for navigation
+            // to settle must see this release even while the setup is pending.
             lockingWork.beginFinish();
+
+            if (!setupDone) {
+                await setupDonePromise;
+            }
         }
     };
     lockingWork.askFinish = () => {
