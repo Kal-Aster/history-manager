@@ -449,7 +449,7 @@ describe("Router", function () {
         expect(fired[1]).to.be.equal(ids[0]);
     })
 
-    it("waits for a release in progress before taking a new lock", async () => {
+    it("waits for a lock released in the same tick before taking a new one", async () => {
         await page.goto(`http://localhost:${port}`);
         await startRouter(page, null, "/");
 
@@ -460,11 +460,6 @@ describe("Router", function () {
             return location.href;
         });
 
-        // One dialog closes and the next opens in the same tick: the first
-        // lock's release (an async history.go(-1)) is still in flight when the
-        // second lock() starts. Before the fix the new lock pushed its entry
-        // before the old go(-1) landed, so the go(-1) popped the new entry
-        // instead and the history stack drifted.
         const second = await page.evaluate(async () => {
             const Router = window.historyManager.Router;
             const approve = event => event.preventDefault();

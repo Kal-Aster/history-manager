@@ -14,9 +14,6 @@ let nextLockId = 1;
 export default function createLockManagerWrapper() {
     const lockingWork = HistoryManager.acquire();
 
-    // Once the setup is done the release path runs without awaiting it: a
-    // release must be marked as in progress in the same tick it is asked for,
-    // so a lock() started right after it waits for its go(-1) to land.
     let setupDone = false;
     let resolveSetupDone: () => void;
     const setupDonePromise = new Promise<void>(resolve => {
@@ -84,8 +81,6 @@ export default function createLockManagerWrapper() {
             lockingWork.finish();
         },
         async beginRelease() {
-            // Marked before awaiting the setup: a lock() waiting for navigation
-            // to settle must see this release even while the setup is pending.
             lockingWork.beginFinish();
 
             if (!setupDone) {

@@ -2,7 +2,7 @@ import LockingWork from "../types/LockingWork";
 import Work from "../types/Work";
 
 import getInternalState from "./getInternalState";
-import isNavigationWork from "./isNavigationWork";
+import isNonLockingWork from "./isNonLockingWork";
 
 export default function createWork(locking: false): Work;
 export default function createWork(locking: true): LockingWork;
@@ -48,12 +48,11 @@ export default function createWork(
             }
 
             // Waiters that only care about navigation settling (not held locks)
-            // resume as soon as no navigation work (non-locking work or a lock
-            // release in progress) remains.
-            if (!works.some(isNavigationWork)) {
+            // resume as soon as no non-locking work remains.
+            if (!works.some(isNonLockingWork)) {
                 while (
                     onnonlockingworkfinished.length > 0 &&
-                    !works.some(isNavigationWork)
+                    !works.some(isNonLockingWork)
                 ) {
                     let [callback, context] = onnonlockingworkfinished.shift()!;
                     callback.call(context || window);
